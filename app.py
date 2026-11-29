@@ -131,7 +131,7 @@ with st.sidebar:
         help="Selecciona el modelo activo en tu cuenta de Groq."
     )
 
-    top_k = st.slider("Fragmentos Contextuales (Top-K)", min_value=2, max_value=8, value=5)
+    top_k = st.slider("Fragmentos Contextuales (Top-K)", min_value=2, max_value=6, value=4)
 
     st.markdown("---")
     st.markdown("#### 🌐 **Enlaces del Proyecto**")
