@@ -236,7 +236,7 @@ Deploying FinRAG to the public web requires zero server configuration:
    git add .
    git commit -m "feat: complete FinRAG implementation"
    git branch -M main
-   git remote add origin https://github.com/<your-username>/FinRAG.git
+   git remote add origin https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence.git
    git push -u origin main
    ```
 2. Navigate to [share.streamlit.io](https://share.streamlit.io/) and click **"New app"**.
@@ -259,5 +259,5 @@ Any subsequent `git push` to your repository automatically triggers GitHub Actio
 ---
 
 ### 📂 Resources
-- **Public GitHub Repository:** [https://github.com/your-username/FinRAG](https://github.com/your-username/FinRAG)
-- **Live Demo:** [https://finrag.streamlit.app](https://finrag.streamlit.app)
+- **Public GitHub Repository:** [https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence)
+- **Live Demo (Streamlit Cloud):** [https://finrag-financial-intelligence.streamlit.app](https://finrag-financial-intelligence.streamlit.app)

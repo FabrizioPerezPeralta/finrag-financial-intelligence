@@ -1,7 +1,7 @@
 # 📈 FinRAG: AI-Powered Financial Document Intelligence
 
-[![CI/CD Pipeline](https://github.com/your-username/FinRAG/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/FinRAG/actions)
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://finrag.streamlit.app)
+[![CI/CD Pipeline](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence/actions)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://finrag-financial-intelligence.streamlit.app)
 
 **FinRAG** es una solución avanzada de **Retrieval-Augmented Generation (RAG)** orientada a la **Inteligencia de Negocios (BI)** y auditoría corporativa. Permite analizar informes financieros complejos (reportes 10-K, 10-Q de la SEC, balances de resultados y llamadas de ganancias) con respuestas ultra-rápidas, fundamentadas y trazables a las páginas originales del documento.
 
@@ -55,8 +55,8 @@
 
 ### 1. Clonar el repositorio
 ```bash
-git clone https://github.com/your-username/FinRAG.git
-cd FinRAG
+git clone https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence.git
+cd finrag-financial-intelligence
 ```
 
 ### 2. Configurar el entorno virtual
