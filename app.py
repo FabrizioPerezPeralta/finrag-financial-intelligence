@@ -119,15 +119,34 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("#### ⚙️ **Parámetros del Motor**")
     
+    # Auto-detección dinámica de modelos accesibles con la API Key del usuario
+    available_models = ["llama3-8b-8192", "llama3-70b-8192"]
+    if groq_api_key:
+        try:
+            from groq import Groq
+            client = Groq(api_key=groq_api_key)
+            models_data = client.models.list()
+            chat_models = [
+                m.id for m in models_data.data 
+                if any(x in m.id for x in ["llama", "mixtral", "gemma"]) 
+                and not any(y in m.id for y in ["whisper", "guard", "vision"])
+            ]
+            if chat_models:
+                available_models = sorted(chat_models)
+        except Exception:
+            pass
+
+    # Asegurar que llama3-8b-8192 esté presente
+    if "llama3-8b-8192" not in available_models:
+        available_models.insert(0, "llama3-8b-8192")
+
+    default_idx = available_models.index("llama3-8b-8192") if "llama3-8b-8192" in available_models else 0
+
     model_option = st.selectbox(
         "Modelo LLM (Groq)",
-        [
-            "llama-3.3-70b-versatile",
-            "llama3-70b-8192",
-            "llama3-8b-8192"
-        ],
-        index=0,
-        help="Llama-3.3-70b-versatile es el modelo de producción insignia de Groq (máxima precisión contable)."
+        available_models,
+        index=default_idx,
+        help="Modelos disponibles directamente en tu cuenta de Groq."
     )
 
     top_k = st.slider(
