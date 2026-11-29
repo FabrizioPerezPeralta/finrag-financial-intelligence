@@ -119,34 +119,30 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("#### ⚙️ **Parámetros del Motor**")
     
-    # Auto-detección dinámica de modelos accesibles con la API Key del usuario
-    available_models = ["llama3-8b-8192", "llama3-70b-8192"]
+    # Auto-detección dinámica directamente contra la API de Groq del usuario
+    available_models = []
     if groq_api_key:
         try:
             from groq import Groq
             client = Groq(api_key=groq_api_key)
             models_data = client.models.list()
-            chat_models = [
-                m.id for m in models_data.data 
-                if any(x in m.id for x in ["llama", "mixtral", "gemma"]) 
-                and not any(y in m.id for y in ["whisper", "guard", "vision"])
-            ]
-            if chat_models:
-                available_models = sorted(chat_models)
-        except Exception:
-            pass
+            # Filtrar solo modelos activos descartando whisper y guardrails
+            for m in models_data.data:
+                mid = m.id.lower()
+                if not any(k in mid for k in ["whisper", "guard", "safetensors", "embed"]):
+                    available_models.append(m.id)
+            available_models = sorted(list(set(available_models)))
+        except Exception as e:
+            st.sidebar.warning(f"No se pudieron listar modelos automáticamente: {str(e)}")
 
-    # Asegurar que llama3-8b-8192 esté presente
-    if "llama3-8b-8192" not in available_models:
-        available_models.insert(0, "llama3-8b-8192")
-
-    default_idx = available_models.index("llama3-8b-8192") if "llama3-8b-8192" in available_models else 0
+    if not available_models:
+        available_models = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"]
 
     model_option = st.selectbox(
         "Modelo LLM (Groq)",
         available_models,
-        index=default_idx,
-        help="Modelos disponibles directamente en tu cuenta de Groq."
+        index=0,
+        help="Lista de modelos activos devuelta directamente por tu cuenta de Groq."
     )
 
     top_k = st.slider(
