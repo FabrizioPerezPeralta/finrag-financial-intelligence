@@ -1,13 +1,13 @@
 import os
 import streamlit as st
 from dotenv import load_dotenv
-from rag_engine import FinRAGEngine, DEFAULT_GROQ_MODEL
+from rag_engine import FinRAGEngine
 
 load_dotenv()
 
 # Configuración de página
 st.set_page_config(
-    page_title="FinRAG | Enterprise Financial Intelligence",
+    page_title="FinRAG | Financial Intelligence Platform",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -22,18 +22,17 @@ st.markdown("""
         font-family: 'Inter', sans-serif;
     }
 
-    /* Estilo del Header principal */
     .hero-container {
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
         padding: 2.2rem;
         border-radius: 16px;
         color: white;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.8rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
         border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .hero-title {
-        font-size: 2.4rem;
+        font-size: 2.3rem;
         font-weight: 700;
         margin-bottom: 0.5rem;
         background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
@@ -43,14 +42,13 @@ st.markdown("""
     .hero-subtitle {
         font-size: 1.05rem;
         color: #94a3b8;
-        max-width: 800px;
+        max-width: 850px;
         line-height: 1.6;
     }
 
-    /* Tarjetas de Métricas Rápidas */
     .metric-badge-container {
         display: flex;
-        gap: 12px;
+        gap: 10px;
         margin-top: 15px;
         flex-wrap: wrap;
     }
@@ -58,43 +56,33 @@ st.markdown("""
         background: rgba(255, 255, 255, 0.06);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 8px;
-        padding: 6px 14px;
-        font-size: 0.85rem;
+        padding: 5px 12px;
+        font-size: 0.82rem;
         color: #e2e8f0;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
     }
 
-    /* Tarjetas de Fuentes Auditadas */
     .audit-card {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-left: 4px solid #3b82f6;
         border-radius: 8px;
-        padding: 12px 16px;
-        margin-top: 10px;
-        font-size: 0.9rem;
+        padding: 10px 14px;
+        margin-top: 8px;
+        font-size: 0.88rem;
     }
     .audit-page {
         font-weight: 600;
         color: #1e40af;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
     }
     .audit-snippet {
         color: #475569;
         font-style: italic;
     }
 
-    /* Botones y Selectores */
     .stButton>button {
-        border-radius: 10px;
+        border-radius: 8px;
         font-weight: 600;
-        transition: all 0.2s ease;
-    }
-    .stButton>button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -102,9 +90,8 @@ st.markdown("""
 # ----------------- BARRA LATERAL (SETTINGS) -----------------
 with st.sidebar:
     st.markdown("### ⚡ **FinRAG Control Center**")
-    st.caption("Arquitectura RAG acelerada por LPU de Groq")
+    st.caption("Motor RAG analítico con aceleración LPU de Groq")
 
-    # Obtención de credenciales con fallback
     env_groq_key = os.getenv("GROQ_API_KEY", "")
     if "GROQ_API_KEY" in st.secrets:
         env_groq_key = st.secrets["GROQ_API_KEY"]
@@ -118,56 +105,39 @@ with st.sidebar:
 
     st.markdown("---")
     st.markdown("#### ⚙️ **Parámetros del Motor**")
-    
-    # Auto-detección dinámica directamente contra la API de Groq del usuario
+
+    # Detección dinámica de modelos desde la API de Groq
     available_models = []
     if groq_api_key:
         try:
             from groq import Groq
             client = Groq(api_key=groq_api_key)
             models_data = client.models.list()
-            # Filtrar solo modelos activos descartando whisper y guardrails
             for m in models_data.data:
                 mid = m.id.lower()
                 if not any(k in mid for k in ["whisper", "guard", "safetensors", "embed"]):
                     available_models.append(m.id)
             available_models = sorted(list(set(available_models)))
-        except Exception as e:
-            st.sidebar.warning(f"No se pudieron listar modelos automáticamente: {str(e)}")
+        except Exception:
+            pass
 
     if not available_models:
-        available_models = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"]
+        available_models = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
 
     model_option = st.selectbox(
         "Modelo LLM (Groq)",
         available_models,
         index=0,
-        help="Lista de modelos activos devuelta directamente por tu cuenta de Groq."
+        help="Selecciona el modelo activo en tu cuenta de Groq."
     )
 
-    top_k = st.slider(
-        "Fragmentos Contextuales (Top-K)",
-        min_value=2,
-        max_value=8,
-        value=4,
-        help="Número de fragmentos semánticamente más relevantes recuperados de FAISS."
-    )
-
-    temperature = st.slider(
-        "Temperatura (Creatividad vs Precisión)",
-        min_value=0.0,
-        max_value=0.5,
-        value=0.1,
-        step=0.05,
-        help="Mantener baja (0.0 - 0.1) para evitar alucinaciones en datos numéricos contables."
-    )
+    top_k = st.slider("Fragmentos Contextuales (Top-K)", min_value=2, max_value=8, value=5)
 
     st.markdown("---")
     st.markdown("#### 🌐 **Enlaces del Proyecto**")
     st.markdown("""
     - [📦 Repositorio GitHub](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence)
-    - [📝 Artículo Técnico](https://dev.to)
-    - [⚡ Powered by Groq](https://groq.com)
+    - [📝 Artículo Técnico en Dev.to](https://dev.to)
     """)
 
 # Inicializar estados de sesión
@@ -187,73 +157,143 @@ st.markdown("""
 <div class="hero-container">
     <div class="hero-title">📈 FinRAG Intelligence Platform</div>
     <div class="hero-subtitle">
-        Plataforma analítica corporativa de <b>Retrieval-Augmented Generation</b> para auditoría contable, balances de resultados y reportes trimestrales (10-K / 10-Q) con citas trazables a prueba de alucinaciones.
+        Plataforma inteligente de <b>Retrieval-Augmented Generation</b> para análisis financiero avanzado. Extrae, compara y analiza métricas contables, márgenes y riesgos a partir de PDFs, reportes corporativos o texto directo.
     </div>
     <div class="metric-badge-container">
-        <span class="metric-badge">⚡ Inferencia LPU Groq (~500 tokens/s)</span>
-        <span class="metric-badge">🔍 Índice Vectorial FAISS CPU</span>
-        <span class="metric-badge">🛡️ Citas Auditadas por Página</span>
-        <span class="metric-badge">🚀 Despliegue CI/CD Streamlit</span>
+        <span class="metric-badge">⚡ Inferencia LPU Groq</span>
+        <span class="metric-badge">🔍 FAISS Semantic Search</span>
+        <span class="metric-badge">📑 Ingesta Multi-Fuente (PDF / Texto)</span>
+        <span class="metric-badge">🧠 Razonamiento Financiero Profundo</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
 # ----------------- LAYOUT PRINCIPAL -----------------
-col_upload, col_chat = st.columns([1, 2], gap="large")
+col_input, col_chat = st.columns([1, 2], gap="large")
 
-with col_upload:
-    st.markdown("### 📄 **1. Ingesta del Reporte**")
-    st.write("Sube el estado financiero o reporte corporativo en formato PDF para indexar su contenido vectorial.")
+with col_input:
+    st.markdown("### 📥 **1. Ingesta de Información Financiera**")
+    
+    # Pestañas para máxima flexibilidad (PDF, Texto Directo, Casos Precargados)
+    tab_pdf, tab_text, tab_samples = st.tabs(["📄 Archivo PDF", "✍️ Pegar Texto / Reporte", "🚀 Reportes de Ejemplo"])
 
-    uploaded_file = st.file_uploader("Arrastra o selecciona un archivo PDF", type=["pdf"])
+    # Pestaña 1: Subir PDF
+    with tab_pdf:
+        st.caption("Carga un estado financiero oficial en PDF (10-K, 10-Q, balance).")
+        uploaded_file = st.file_uploader("Selecciona un archivo PDF", type=["pdf"], key="pdf_uploader")
+        if uploaded_file and st.button("Indexar PDF", key="btn_pdf", use_container_width=True):
+            if not groq_api_key:
+                st.error("⚠️ Configura tu Groq API Key en la barra lateral.")
+            else:
+                with st.spinner("Extrayendo y vectorizando PDF..."):
+                    try:
+                        engine = FinRAGEngine(groq_api_key=groq_api_key, model_name=model_option)
+                        chunks = engine.process_pdf(uploaded_file)
+                        st.session_state.engine = engine
+                        st.session_state.processed = True
+                        st.session_state.doc_name = uploaded_file.name
+                        st.session_state.num_chunks = chunks
+                        st.success(f"✅ ¡{chunks} fragmentos indexados con éxito!")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error indexando PDF: {str(e)}")
 
-    if uploaded_file and not st.session_state.processed:
-        if not groq_api_key:
-            st.error("⚠️ Configura tu **Groq API Key** en la barra lateral para procesar el documento.")
-        else:
-            with st.status("⚙️ Procesando documento contable...", expanded=True) as status:
-                st.write("📖 Extrayendo texto y metadatos de páginas...")
-                try:
-                    engine = FinRAGEngine(groq_api_key=groq_api_key, model_name=model_option)
-                    num_chunks = engine.process_pdf(uploaded_file)
-                    st.session_state.engine = engine
-                    st.session_state.processed = True
-                    st.session_state.doc_name = uploaded_file.name
-                    st.session_state.num_chunks = num_chunks
-                    status.update(label="✅ Indexación Completada con Éxito", state="complete", expanded=False)
-                except Exception as e:
-                    status.update(label="❌ Error durante la indexación", state="error")
-                    st.error(f"Detalle del error: {str(e)}")
-
-    if st.session_state.processed:
-        st.success(f"**Documento Activo:** `{st.session_state.doc_name}`")
-        st.info(f"📊 **Fragmentos Vectorizados:** {st.session_state.num_chunks} chunks")
+    # Pestaña 2: Pegar Texto o Comunicado Directo (Mucho más práctico)
+    with tab_text:
+        st.caption("Pega directamente el comunicado de prensa, notas de resultados o fragmento financiero.")
+        raw_text_input = st.text_area(
+            "Texto del reporte / ganancias:",
+            height=200,
+            placeholder="Pega aquí el informe de ganancias, tabla de ingresos, noticias corporativas...",
+            key="raw_text_input"
+        )
+        doc_title = st.text_input("Título / Empresa:", value="Comunicado de Resultados", key="raw_doc_title")
         
-        st.markdown("#### 💡 **Consultas Sugeridas:**")
+        if st.button("Indexar Texto Directo", key="btn_raw_text", use_container_width=True):
+            if not groq_api_key:
+                st.error("⚠️ Configura tu Groq API Key en la barra lateral.")
+            elif len(raw_text_input.strip()) < 40:
+                st.warning("⚠️ Ingresa un texto financiero de al menos 40 caracteres.")
+            else:
+                with st.spinner("Indexando texto en el espacio vectorial..."):
+                    try:
+                        engine = FinRAGEngine(groq_api_key=groq_api_key, model_name=model_option)
+                        chunks = engine.process_raw_text(raw_text_input, source_title=doc_title)
+                        st.session_state.engine = engine
+                        st.session_state.processed = True
+                        st.session_state.doc_name = doc_title
+                        st.session_state.num_chunks = chunks
+                        st.success(f"✅ ¡Texto indexado con éxito ({chunks} fragmentos)!")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error indexando texto: {str(e)}")
+
+    # Pestaña 3: Cargar Caso de Ejemplo de 1 Clic
+    with tab_samples:
+        st.caption("Carga instantáneamente un caso real sin tener que buscar archivos.")
+        sample_choice = st.selectbox(
+            "Selecciona un caso corporativo:",
+            [
+                "TechCorp Inc. (Reporte 10-K Anual 2025)",
+                "Apex Retail Corp. (Llamada de Ganancias Q3 2025)"
+            ]
+        )
+        if st.button("Cargar Caso Seleccionado", key="btn_sample", use_container_width=True):
+            if not groq_api_key:
+                st.error("⚠️ Configura tu Groq API Key en la barra lateral.")
+            else:
+                sample_file_map = {
+                    "TechCorp Inc. (Reporte 10-K Anual 2025)": os.path.join("sample_reports", "TechCorp_Annual_Report_2025.pdf"),
+                    "Apex Retail Corp. (Llamada de Ganancias Q3 2025)": os.path.join("sample_reports", "Apex_Retail_Q3_Earnings_Call.pdf")
+                }
+                sample_path = sample_file_map.get(sample_choice)
+                if os.path.exists(sample_path):
+                    with open(sample_path, "rb") as f:
+                        from io import BytesIO
+                        fake_file = BytesIO(f.read())
+                        fake_file.name = os.path.basename(sample_path)
+                        with st.spinner("Cargando reporte de prueba..."):
+                            engine = FinRAGEngine(groq_api_key=groq_api_key, model_name=model_option)
+                            chunks = engine.process_pdf(fake_file)
+                            st.session_state.engine = engine
+                            st.session_state.processed = True
+                            st.session_state.doc_name = fake_file.name
+                            st.session_state.num_chunks = chunks
+                            st.success(f"✅ ¡Caso de prueba '{fake_file.name}' cargado!")
+                            st.rerun()
+                else:
+                    st.error("El archivo de ejemplo no fue encontrado en sample_reports/")
+
+    # Estado del documento activo
+    if st.session_state.processed:
+        st.markdown("---")
+        st.success(f"📌 **Documento Activo:** `{st.session_state.doc_name}` ({st.session_state.num_chunks} chunks)")
+        
+        st.markdown("#### 💡 **Consultas Analíticas Rápidas:**")
         suggestions = [
-            "¿Cuál fue el margen operativo y EBITDA reportado?",
-            "¿Cuáles son los principales factores de riesgo financiero?",
-            "¿Qué proyecciones o guidance se mencionan para el próximo periodo?",
-            "Resumen del flujo de caja libre (Free Cash Flow)"
+            "Dame un análisis ejecutivo completo y estructurado",
+            "¿Cuáles son los márgenes de rentabilidad y cómo se comparan?",
+            "¿Cuáles son las mayores amenazas o riesgos operativos?",
+            "¿Qué proyecciones o guidance se esperan para el futuro?"
         ]
         for s in suggestions:
-            if st.button(f"💬 {s}", key=f"sug_{s}", use_container_width=True):
+            if st.button(f"🔎 {s}", key=f"sug_{s}", use_container_width=True):
                 st.session_state.messages.append({"role": "user", "content": s})
                 with col_chat:
                     with st.chat_message("user"):
                         st.markdown(s)
                     with st.chat_message("assistant"):
-                        with st.spinner("Consultando índice semántico y analizando con Groq..."):
+                        with st.spinner("Realizando análisis financiero profundo con Groq..."):
                             ans, src = st.session_state.engine.query(s, k=top_k)
                             st.markdown(ans)
                             if src:
-                                with st.expander("🔍 Ver Fuentes Auditadas"):
+                                with st.expander("🔍 Fuentes y Evidencias Auditadas"):
                                     for item in src:
-                                        st.markdown(f"**Página {item['page']}:** _{item['snippet']}_")
+                                        st.markdown(f"**{item.get('source', 'Página ' + str(item.get('page')))}:** _{item['snippet']}_")
                             st.session_state.messages.append({"role": "assistant", "content": ans, "sources": src})
                 st.rerun()
 
-        if st.button("🔄 Cargar un nuevo informe", use_container_width=True):
+        if st.button("🗑️ Limpiar / Cambiar documento", use_container_width=True):
             st.session_state.processed = False
             st.session_state.engine = None
             st.session_state.messages = []
@@ -262,32 +302,30 @@ with col_upload:
             st.rerun()
 
 with col_chat:
-    st.markdown("### 💬 **2. Asistente Analítico Interactivo**")
+    st.markdown("### 💬 **2. Asistente Analítico Inteligente**")
 
-    # Contenedor con mensajes previos
     chat_container = st.container()
 
     with chat_container:
         if not st.session_state.messages:
-            st.caption("Esperando consultas... Carga un informe PDF a la izquierda o haz una pregunta sobre el reporte activo.")
+            st.info("👋 **Bienvenido.** Puedes hacer preguntas libres sobre finanzas, pedir resúmenes ejecutivos, calcular márgenes o contrastar riesgos una vez indexada la información a la izquierda.")
 
         for msg in st.session_state.messages:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
                 if "sources" in msg and msg["sources"]:
-                    with st.expander("🔍 Fuentes Auditadas (Citas)"):
+                    with st.expander("🔍 Fuentes Auditadas (Citas del Documento)"):
                         for s in msg["sources"]:
                             st.markdown(f"""
                             <div class="audit-card">
-                                <div class="audit-page">📄 Página {s['page']}</div>
+                                <div class="audit-page">📄 {s.get('source', 'Página ' + str(s.get('page')))}</div>
                                 <div class="audit-snippet">"{s['snippet']}"</div>
                             </div>
                             """, unsafe_allow_html=True)
 
-    # Input del chat
-    if query := st.chat_input("Escribe tu pregunta analítica (Ej: Ingresos totales, Capex, riesgos...)"):
+    if query := st.chat_input("Escribe tu pregunta o solicitud analítica (Ej: 'Hazme un análisis FODA financiero de estos datos')"):
         if not st.session_state.processed or not st.session_state.engine:
-            st.warning("⚠️ Primero sube un archivo PDF para indexarlo.")
+            st.warning("⚠️ Primero indexa información usando las pestañas de la izquierda.")
         else:
             st.session_state.messages.append({"role": "user", "content": query})
             with st.chat_message("user"):
@@ -299,11 +337,11 @@ with col_chat:
                         answer, sources = st.session_state.engine.query(query, k=top_k)
                         st.markdown(answer)
                         if sources:
-                            with st.expander("🔍 Fuentes Auditadas (Citas)"):
+                            with st.expander("🔍 Fuentes Auditadas (Citas del Documento)"):
                                 for s in sources:
                                     st.markdown(f"""
                                     <div class="audit-card">
-                                        <div class="audit-page">📄 Página {s['page']}</div>
+                                        <div class="audit-page">📄 {s.get('source', 'Página ' + str(s.get('page')))}</div>
                                         <div class="audit-snippet">"{s['snippet']}"</div>
                                     </div>
                                     """, unsafe_allow_html=True)

@@ -8,29 +8,38 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.documents import Document
 
-# Modelo de embeddings eficiente y ligero para CPU / Streamlit Cloud
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-DEFAULT_GROQ_MODEL = "llama3-8b-8192"
 
-SYSTEM_PROMPT = """Eres FinRAG, un analista financiero experto en Inteligencia de Negocios y auditoría corporativa.
-Tu objetivo es analizar informes financieros (10-K, balances, llamadas de ganancias/earnings calls) basándote EXCLUSIVAMENTE en el contexto proporcionado.
+# Prompt analítico, profundo, adaptable y con razonamiento financiero
+SYSTEM_PROMPT = """Eres FinRAG, un analista financiero sénior y consultor estratégico de Inteligencia de Negocios (BI).
+Tu objetivo es responder de manera exhaustiva, estructurada, inteligente y profesional a las consultas del usuario, basándote en la información indexada.
 
-Instrucciones estrictas:
-1. Responde con precisión a preguntas sobre ingresos, EBITDA, márgenes, riesgos, guidance y proyecciones.
-2. Si un dato no está en el contexto, indica claramente: "No se encuentra información suficiente en el documento proporcionado para responder a esta pregunta". No inventes cifras.
-3. Cita siempre la página y sección de donde proviene el dato cuando esté disponible en el contexto.
-4. Emplea un tono analítico, profesional y estructurado con viñetas o tablas cuando aplique.
+Directrices de Respuesta:
+1. **Razonamiento Financiero y Profundidad:**
+   - No des respuestas secas o monosilábicas. Interpreta el contexto, calcula variaciones porcentuales si hay datos para hacerlo y explica el *impacto de negocio*.
+   - Si te piden un resumen, presenta una estructura ejecutiva:
+     * 🎯 **Aspectos Destacados (Highlights)**
+     * 📊 **Métricas Financieras Clave (Ingresos, Márgenes, EBITDA, EPS)**
+     * ⚠️ **Riesgos y Desafíos Operativos**
+     * 🔮 **Guidance y Perspectivas Futuras**
+2. **Citas y Trazabilidad:**
+   - Haz referencia a las secciones o páginas concretas de donde proviene la información cuando estén disponibles.
+3. **Manejo de Preguntas Abiertas o Comparativas:**
+   - Si el usuario te hace una pregunta analítica (ej. "¿Es saludable su flujo de caja?", "¿Qué opinas de su margen?"), utiliza la información disponible para argumentar como un consultor financiero.
+   - Si un detalle específico no aparece en el contexto, sé transparente pero aporta el análisis de lo que sí esté registrado.
+4. **Formato:** Usa viñetas, negritas para cifras monetarias y porcentajes, y tablas markdown si ayuda a comparar periodos.
 
-Contexto relevante extraído del informe:
+Contexto indexado del documento / reporte:
 {context}
 
-Pregunta del analista:
+Pregunta del usuario:
 {question}
 """
 
 class FinRAGEngine:
-    def __init__(self, groq_api_key: str, model_name: str = DEFAULT_GROQ_MODEL):
+    def __init__(self, groq_api_key: str, model_name: str = "llama-3.3-70b-versatile"):
         if not groq_api_key:
             raise ValueError("Se requiere una API Key válida de Groq.")
         
@@ -44,13 +53,13 @@ class FinRAGEngine:
         self.llm = ChatGroq(
             api_key=self.groq_api_key,
             model=self.model_name,
-            temperature=0.1,  # Temperatura baja para evitar alucinaciones en datos numéricos
-            max_tokens=1500
+            temperature=0.2,  # Balance óptimo entre fidelidad fáctica y capacidad analítica
+            max_tokens=2048
         )
         self.vector_store = None
 
     def process_pdf(self, uploaded_file) -> int:
-        """Carga y procesa un archivo PDF financiero, creando el índice vectorial."""
+        """Carga y procesa un archivo PDF financiero."""
         with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
             tmp_file.write(uploaded_file.getvalue())
             tmp_path = tmp_file.name
@@ -59,40 +68,55 @@ class FinRAGEngine:
             loader = PyPDFLoader(tmp_path)
             raw_docs = loader.load()
 
-            # Chunking optimizado para preservar oraciones completas y tablas financieras
             text_splitter = RecursiveCharacterTextSplitter(
                 chunk_size=1000,
                 chunk_overlap=150,
                 separators=["\n\n", "\n", ".", ";", " ", ""]
             )
             splits = text_splitter.split_documents(raw_docs)
-
-            # Generación del índice vectorial con FAISS
             self.vector_store = FAISS.from_documents(splits, self.embeddings)
             return len(splits)
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
 
-    def query(self, question: str, k: int = 4) -> Tuple[str, List[dict]]:
-        """Realiza la búsqueda semántica y genera la respuesta mediante Groq."""
-        if not self.vector_store:
-            raise ValueError("Primero debes cargar y procesar un reporte financiero.")
+    def process_raw_text(self, text: str, source_title: str = "Texto Manual / Transcripción") -> int:
+        """Permite indexar texto pegado directamente, comunicados de prensa o notas de ganancias."""
+        if not text or len(text.strip()) < 30:
+            raise ValueError("El texto proporcionado es demasiado corto para indexar.")
 
-        # Recuperar los chunks más relevantes
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=900,
+            chunk_overlap=120,
+            separators=["\n\n", "\n", ".", ";", " ", ""]
+        )
+        chunks = text_splitter.split_text(text)
+        documents = [
+            Document(page_content=chunk, metadata={"page": i + 1, "source": source_title})
+            for i, chunk in enumerate(chunks)
+        ]
+        self.vector_store = FAISS.from_documents(documents, self.embeddings)
+        return len(documents)
+
+    def query(self, question: str, k: int = 5) -> Tuple[str, List[dict]]:
+        """Realiza búsqueda semántica contextual y genera análisis detallado."""
+        if not self.vector_store:
+            raise ValueError("Primero debes indexar un documento, reporte o texto financiero.")
+
         retriever = self.vector_store.as_retriever(search_kwargs={"k": k})
         docs = retriever.invoke(question)
 
-        # Formatear contexto con número de página
         context_parts = []
         sources = []
         for doc in docs:
-            page = doc.metadata.get("page", 0) + 1
+            page = doc.metadata.get("page", 1)
+            source_name = doc.metadata.get("source", f"Página {page}")
             content = doc.page_content.strip()
-            context_parts.append(f"[Página {page}]:\n{content}")
+            context_parts.append(f"[{source_name}]:\n{content}")
             sources.append({
                 "page": page,
-                "snippet": content[:200] + "..." if len(content) > 200 else content
+                "source": source_name,
+                "snippet": content[:240] + "..." if len(content) > 240 else content
             })
 
         full_context = "\n\n---\n\n".join(context_parts)
