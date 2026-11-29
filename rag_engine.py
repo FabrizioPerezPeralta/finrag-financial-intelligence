@@ -11,7 +11,7 @@ from langchain_core.output_parsers import StrOutputParser
 
 # Modelo de embeddings eficiente y ligero para CPU / Streamlit Cloud
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
 
 SYSTEM_PROMPT = """Eres FinRAG, un analista financiero experto en Inteligencia de Negocios y auditoría corporativa.
 Tu objetivo es analizar informes financieros (10-K, balances, llamadas de ganancias/earnings calls) basándote EXCLUSIVAMENTE en el contexto proporcionado.
