@@ -123,14 +123,11 @@ with st.sidebar:
         "Modelo LLM (Groq)",
         [
             "llama-3.3-70b-versatile",
-            "llama-3.1-70b-versatile",
             "llama3-70b-8192",
-            "llama3-8b-8192",
-            "mixtral-8x7b-32768",
-            "gemma2-9b-it"
+            "llama3-8b-8192"
         ],
         index=0,
-        help="Llama-3.3-70b-versatile es el modelo insignia recomendado de Groq."
+        help="Llama-3.3-70b-versatile es el modelo de producción insignia de Groq (máxima precisión contable)."
     )
 
     top_k = st.slider(
