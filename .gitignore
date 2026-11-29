@@ -1,0 +1,19 @@
+# Entorno virtual y Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Índices vectoriales locales temporales
+faiss_index/
+*.faiss
+*.pkl
+
+# Pruebas y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
