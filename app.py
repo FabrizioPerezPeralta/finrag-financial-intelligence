@@ -137,7 +137,7 @@ with st.sidebar:
     st.markdown("#### 🌐 **Enlaces del Proyecto**")
     st.markdown("""
     - [📦 Repositorio GitHub](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence)
-    - [📝 Artículo Técnico en Dev.to](https://dev.to)
+    - [📝 Artículo Técnico en Dev.to](https://dev.to/fabrizioperezperalta/building-finrag-production-financial-intelligence-with-groq-langchain-and-streamlit-40ha)
     """)
 
 # Inicializar estados de sesión

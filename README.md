@@ -10,7 +10,7 @@
 
 **Plataforma de Retrieval-Augmented Generation (RAG) acelerada por LPU de Groq y diseñada para auditoría financiera, balances de resultados y reportes corporativos (10-K / 10-Q).**
 
-[🌐 Probar Demo en Vivo](https://finrag-financial-intelligence.streamlit.app) • [📖 Leer Artículo en Dev.to](https://dev.to) • [🐞 Reportar Bug](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence/issues)
+[🌐 Probar Demo en Vivo](https://finrag-financial-intelligence.streamlit.app) • [📖 Leer Artículo en Dev.to](https://dev.to/fabrizioperezperalta/building-finrag-production-financial-intelligence-with-groq-langchain-and-streamlit-40ha) • [🐞 Reportar Bug](https://github.com/FabrizioPerezPeralta/finrag-financial-intelligence/issues)
 
 </div>
 

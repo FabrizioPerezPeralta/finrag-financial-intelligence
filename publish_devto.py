@@ -30,7 +30,7 @@ def publish_to_devto(markdown_path: str, publish_live: bool = False):
     # Configuración de los datos del artículo para Dev.to
     payload = {
         "article": {
-            "title": "Building FinRAG: Enterprise-Grade Financial Intelligence with Groq, LangChain, and Streamlit",
+            "title": "Building FinRAG: Production Financial Intelligence with Groq, LangChain, and Streamlit",
             "body_markdown": content,
             "published": publish_live,
             "tags": ["ai", "python", "machinelearning", "rag"],
