@@ -147,7 +147,11 @@ class FinRAGEngine:
             api_key=groq_api_key,
             model=model_name,
             temperature=0.1,  # Low temperature guarantees deterministic numeric evaluation
-            max_tokens=1500
+            max_tokens=1200,
+            model_kwargs={
+                "presence_penalty": 0.3,
+                "frequency_penalty": 0.5
+            }
         )
         self.vector_store = None
 ```
